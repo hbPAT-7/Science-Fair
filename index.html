@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://eutils.ncbi.nlm.nih.gov; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Science Fair · Dataset review</title>
+<style>
+:root{--ink:#142f35;--muted:#496569;--line:#d4e1de;--teal:#026957;--mint:#d9f2e5;--blue:#456db8;--paper:#f3f7f5;--white:#fff;--gold:#93520d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);background:white}
+.wrap{max-width:1080px;padding:0 30px;margin:auto}
+.flex,nav,.head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav,.head{justify-content:space-between}
+nav{height:68px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:750;letter-spacing:-.03em;font-size:19px}
+.brand svg{width:34px;height:34px}
+.privacy{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.privacy:before,.dot{content:'';width:9px;height:9px;border-radius:100%;display:inline-block;background:var(--teal)}
+main.wrap{padding-top:36px;padding-bottom:40px}
+h1,h2,h3,p{margin:0}
+h1{letter-spacing:-.055em;font-size:clamp(31px,5vw,46px);line-height:1.15;margin-bottom:10px}
+h2{font-size:21px;letter-spacing:-.035em;line-height:1.25}
+h3{font-size:16px;margin-bottom:4px}
+small,.muted,.hint,footer{color:var(--muted);font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.115em;text-transform:uppercase;font-weight:750;color:var(--teal);margin-bottom:7px}
+.lead{max-width:645px;color:var(--muted)}
+button,.button,select{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--teal);font:inherit;font-size:14px;font-weight:650;color:white;padding:11px 16px;border:1px solid transparent;cursor:pointer;border-radius:9px;text-decoration:none;line-height:1.4}
+button:hover,.button:hover{filter:brightness(.93)}
+.secondary,select{background:white;border-color:#adc3be;color:var(--ink)}
+select{max-width:100%}
+button:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #5589db;outline-offset:3px}
+a{color:var(--teal)}
+.panel,details{background:white;border:1px solid var(--line);border-radius:16px;padding:24px}
+section,details,.space{margin-top:18px}
+#loader{margin-top:26px;border-top:4px solid var(--teal)}
+#loader h2{margin-bottom:7px}
+.two,.stats,.import{display:grid;gap:18px}
+.two{grid-template-columns:1fr 1fr}
+.import{grid-template-columns:1.45fr 1fr;gap:28px;margin-top:18px}
+.import>div+div{border-left:1px solid var(--line);padding-left:28px}
+textarea{width:100%;display:block;color:inherit;background:#f8faf9;border:1px solid #b3c8c2;border-radius:9px;font:14px/1.45 ui-monospace,monospace;padding:12px;resize:vertical;min-height:96px;margin:12px 0}
+input[type=file]{display:block;max-width:100%;font:14px system-ui;margin:16px 0}
+input::file-selector-button{font:inherit;font-weight:650;border-radius:8px;padding:10px 12px;cursor:pointer;border:1px solid #adc3be;background:var(--paper);color:var(--ink);margin-right:10px}
+#error{color:#922d20;background:#fff1ee;padding:12px 16px;border-radius:8px;margin-top:12px}
+#source{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#report{margin-top:30px}
+.stats{grid-template-columns:1fr 1fr 1fr;gap:0;padding:24px 0;background:#123e40;color:white;border-radius:16px;margin:14px 0}
+.stats>div{padding:0 26px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stats>div+div{border-left:1px solid #426364}
+.stats strong{font-weight:650;font-size:clamp(32px,4vw,45px);letter-spacing:-.05em;line-height:1.15}
+.stats small{color:#d0e3df;font-size:13px}
+.stats span{font-weight:650;font-size:15px;color:#b2e9cf}
+.notice{border:1px solid #ead4ad;border-radius:12px;background:#fffaed;color:#6f4317;padding:16px 20px;font-size:15px}
+.notice.good{background:#e7f5ed;color:#174c3c;border-color:#badfc8}
+.split{display:flex;width:100%;background:#e7eeec;height:28px;overflow:hidden;border-radius:7px;margin:23px 0 8px}
+.split>div{background:var(--teal)}
+.split>div+div,.blue{background:var(--blue)}
+.dot{margin-right:8px}
+.line{display:flex;gap:16px;align-items:baseline;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e4ece9;font-size:15px}
+.line:last-child{border:none}
+.line strong{white-space:nowrap}
+.hint{margin-top:13px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;margin-top:13px}
+th,td{padding:10px 12px;border-bottom:1px solid #e3ece9}
+th{font-weight:600;font-size:14px}
+th:first-child{text-align:left;padding-left:0}
+td.match{background:#e2f5eb;color:#085341;font-weight:700}
+summary{cursor:pointer;font-weight:700;font-size:17px}
+details p{margin:12px 0 0}
+details[open] summary{margin-bottom:11px}
+footer{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+code{font-family:ui-monospace,monospace;background:#edf3f0;padding:1px 4px;border-radius:4px}
+#comparison table{margin-bottom:12px}
+#demoFlag{background:#fff1d4;color:#865012;font-size:13px;font-weight:bold;border-radius:6px;padding:5px 9px}
+@media(max-width:760px){
+.wrap{padding:0 16px}main.wrap{padding-top:26px}.two,.import{grid-template-columns:1fr}.panel,details{padding:18px}
+.import>div+div{padding:17px 0 0;border-left:0;border-top:1px solid var(--line)}
+.stats>div{padding:0 14px}.stats{padding:18px 0}.stats small{font-size:12px}th,td{padding:8px 6px}
+}
+@media(max-width:540px){
+nav{height:58px}.privacy{font-size:12px}.brand{font-size:17px}.brand svg{width:28px}
+.stats{grid-template-columns:1fr;padding:6px 16px}
+.stats>div{display:grid;grid-template-columns:1fr auto;padding:12px 0;gap:3px;align-items:center}
+.stats strong{grid-column:2;grid-row:1/3}.stats>div+div{border-left:none;border-top:1px solid #426364}
+.head h2{font-size:19px}.line{font-size:14px}
+}
+@page{margin:14mm}
+@media print{
+body{background:white;font-size:11pt}nav{height:42px}.wrap,main.wrap{padding:0}.noprint,#loader,footer{display:none!important}
+h1{font-size:24pt;margin:10px 0 4px}#report{margin-top:14px}.stats,.two{display:grid}.stats{grid-template-columns:repeat(3,1fr);padding:10px 0}.stats>div{display:flex;padding:0 12px}
+.two{grid-template-columns:1fr 1fr}.stats strong{font-size:26pt}section,.panel,details,.notice{break-inside:avoid}
+.panel,details{padding:14px}.stats,.split,.match,.notice{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.stats{background:white;border:1px solid var(--line)}.stats,.stats span,.stats small{color:var(--ink)}
+}
+.item{display:grid;grid-template-columns:minmax(160px,32%) 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.45;overflow-wrap:anywhere;font-size:15px}
+.item:last-child{border-bottom:0;padding-bottom:0}.item strong{display:block;color:var(--ink)}.item small{display:block;margin-top:3px;font-weight:600;color:var(--teal);font-size:13px}
+.item p{color:var(--muted)}.item a{text-decoration-thickness:1px;text-underline-offset:3px}.intro{margin-top:6px}
+#network:empty,#consistency:empty{display:none}#conclusion{background:#e8f1f8;border-color:#c6dceb;color:#224661}
+#group{white-space:normal}.item{break-inside:avoid}#loader .import>div:first-child{order:2;border-left:1px solid var(--line);padding-left:26px}
+#loader .import>div+div{order:1;border:none;padding-left:0}
+@media(max-width:760px){.item{grid-template-columns:1fr;gap:6px}#loader .import>div:first-child{border-left:0;padding:20px 0 0;border-top:1px solid var(--line)}}
+@media print{section.panel{break-inside:auto}.item{grid-template-columns:32% 1fr;font-size:10pt;padding:8px 0}.hint{font-size:10pt}.item a{color:var(--ink)}}
+#plot{display:flex;gap:7px;align-items:end;justify-content:space-between;margin:20px 0 12px;overflow-x:auto;padding:0 0 4px}
+#plot>div{display:flex;flex-direction:column;align-items:center;flex:1;gap:6px;min-width:42px}
+#plot strong,#plot small{font-size:13px}#plot span{width:76%;background:var(--teal);border-radius:4px 4px 0 0}
+#plot small{border-top:1px solid var(--line);padding-top:5px;text-align:center;width:100%}
+#history{break-inside:avoid}#plot span{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media(max-width:540px){#plot{display:block}#plot>div{display:grid;grid-template-columns:45px 1fr 42px;gap:8px;padding:3px 0}#plot small{grid-area:1/1;border:none;padding:0}#plot strong{grid-area:1/3;text-align:right}#plot span{height:12px!important;width:var(--rate);border-radius:0 4px 4px 0}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#026957"/><path d="M10 25V16M17.8 25V10M26 25V19" stroke="#c6f0d6" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="11" r="2.5" fill="#ffcb85"/></svg>Science Fair</div>
+<span class="privacy">Local analysis</span>
+</nav></header>
+<main class="wrap">
+<div class="head">
+<div><h1>Dataset review</h1><p class="lead">Review evidence for E. coli and ciprofloxacin. Separate individual records from study totals and check agreement when reported predictions are available.</p></div>
+<div class="flex noprint" id="actions" hidden><button id="update">Import new data</button><button id="clear" class="secondary">Clear</button></div>
+</div>
+<noscript>Open this file in a browser with JavaScript enabled to review your results.</noscript>
+<section id="loader" class="panel">
+<div class="head"><h2>Review your datasets</h2><button id="close" class="secondary" hidden>Cancel</button></div>
+<div class="import">
+<div>
+<h3><label for="paste">Quick check from Google Sheets</label></h3>
+<p class="muted">Copy <strong>J5:K</strong> through the last record on Sheet1. Include the two headers. Use one group and one row per sample.</p>
+<textarea id="paste" rows="3" autocomplete="off" spellcheck="false" placeholder="Genomic Prediction&#9;Laboratory Result"></textarea>
+<div class="flex"><button id="analyze">Review pasted data</button><button id="demo" class="secondary">Try an example</button></div>
+</div>
+<div>
+<h3><label for="file">Open a workbook or public table</label></h3>
+<p class="muted">For every tab, use <strong>File → Download → Microsoft Excel (.xlsx)</strong> in Google Sheets. You can also select several CSV or TSV files, including NCBI AST tables.</p>
+<input type="file" multiple accept=".xlsx,.csv,.tsv,.txt,text/csv,text/tab-separated-values" id="file">
+<p class="muted">Files stay in this tab. A new import replaces the previous report.</p>
+</div></div>
+<p id="busy" role="status" hidden>Reviewing tables…</p>
+<p role="alert" id="error" hidden></p>
+</section>
+<div id="report" hidden>
+<div class="head"><div class="flex"><span id="demoFlag" hidden>Fictional example</span><span id="source" tabindex="-1"></span></div>
+<div class="flex noprint"><button class="secondary" id="save">Save summary CSV</button><button class="secondary" id="print">Print report</button></div></div>
+<section class="panel">
+<div class="eyebrow">Source review</div><h2 id="scopeTitle"></h2>
+<div id="catalog"></div><p class="hint" id="consistency"></p>
+</section>
+<div id="groupBox" class="space" hidden><label for="group">Show results for </label><select id="group"></select></div>
+<div class="space notice" id="conclusion" role="status"></div>
+<div id="paired">
+<div class="stats">
+<div><span>Lab results</span><strong id="nlab"></strong><small id="read"></small></div>
+<div><span>Complete pairs</span><strong id="npairs"></strong><small id="coverage"></small></div>
+<div><span>Agreement</span><strong id="rate"></strong><small id="agreed"></small></div>
+</div>
+<p class="notice" id="notice" aria-live="polite"></p>
+<section class="two">
+<div class="panel">
+<div class="eyebrow">01 &nbsp; Sample</div><h2>Laboratory results</h2>
+<div class="split" aria-hidden="true"><div id="rbar"></div><div id="sbar"></div></div>
+<div class="line"><span><i class="dot"></i>Resistant</span><strong id="r"></strong></div>
+<div class="line"><span><i class="dot blue"></i>Susceptible</span><strong id="s"></strong></div>
+<p class="hint">Includes eligible lab results even when a prediction is missing. These proportions describe the imported sample.</p>
+</div>
+<div class="panel">
+<div class="eyebrow">02 &nbsp; Paired records</div><h2>Agreement counts</h2>
+<table aria-label="Lab outcomes by reported prediction A"><thead><tr><th scope="col">Lab result</th><th scope="col">Predicted R</th><th scope="col">Predicted S</th></tr></thead>
+<tbody><tr><th scope="row">Resistant</th><td class="match" id="RR"></td><td id="RS"></td></tr>
+<tr><th scope="row">Susceptible</th><td id="SR"></td><td class="match" id="SS"></td></tr></tbody></table>
+<p class="hint" id="pairNote"></p>
+</div></section>
+<section class="panel" id="comparison" hidden>
+<div class="eyebrow">03 &nbsp; Same records</div><h2>Two reported methods</h2>
+<p id="shared" class="hint"></p>
+<table aria-label="Agreement on the same records"><thead><tr><th>Report</th><th>Matches</th><th>Agreement</th></tr></thead>
+<tbody><tr><th scope="row">A</th><td id="aMatch"></td><td id="aRate"></td></tr>
+<tr><th scope="row">B</th><td id="bMatch"></td><td id="bRate"></td></tr></tbody></table>
+<p id="joint" class="hint"></p><p id="warning" class="hint"></p>
+</section>
+<details id="audit"><summary id="auditTitle">Record checks</summary><div id="checks"></div><p id="idNote" class="hint"></p></details>
+</div></div>
+<!-- private-notes -->
+<section class="panel" id="history">
+<div class="eyebrow">Public dataset &nbsp; / &nbsp; Historical context</div>
+<h2>U.S. outpatient urinary E. coli, 2000–2010</h2>
+<p class="hint">Annual percentage of isolates reported resistant to ciprofloxacin</p>
+<div id="plot"></div>
+<p class="hint" id="trendNote"></p>
+<p class="hint"><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3318377/">Sanchez et al. (2012), Table 1 ↗</a></p>
+</section>
+<section class="panel">
+<div class="head"><div><div class="eyebrow">Public evidence</div><h2>Which sources fit the question?</h2></div>
+<button id="find" class="noprint secondary">Search PubMed</button></div>
+<p class="hint">Six reviewed sources are included offline. The optional search requests up to ten recent surveillance citations from NCBI. It sends a fixed query and no file content.</p>
+<p id="network" role="status" class="hint"></p>
+<div id="papers"></div>
+<div id="public"></div>
+<p class="hint noprint"><a id="queryLink" target="_blank" rel="noopener noreferrer">Open this search directly in PubMed ↗</a></p>
+</section>
+<details class="noprint"><summary>Which tables can I import?</summary>
+<p>Open the entire Google Sheets workbook as an Excel export, or select CSV and TSV files together. The program keeps each table separate. The two-column paste option omits checks of the other tabs. Put the headers in the first 30 rows. Use one workbook and up to 20 files in total, with a combined limit of 16 MB and at most 8 million characters per text file. It reads saved cell values and never runs formulas.</p>
+<p><strong>Tracker</strong> uses Genomic Prediction and Laboratory Result, plus Isolate ID, BioSample ID and Selected Antibiotic for full checks. Species and reporting method are not verified by the tracker. Check the original source separately. Review any groups separately and avoid selecting records on the basis of their outcomes.</p>
+<p><strong>Public lab data</strong> uses Scientific name, Antibiotic and Resistance phenotype or Phenotype. Counts cover rows labeled exactly Escherichia coli and Ciprofloxacin, ignoring case and extra spaces. Other names, strain suffixes and combined groups are outside that count. Repeated tests may belong to the same sample.</p>
+<p><strong>Background</strong> includes counts by lab outcome, tables with MIC and isolate counts, and study notes. Unrecognized tables are flagged and kept separate.</p>
+</details>
+<details class="noprint"><summary>How to read the report</summary>
+<p><strong>Use independent results.</strong> Enter an existing reported prediction in column J and its lab result in K. Keep unknowns blank. Copying K into J would make the comparison meaningless.</p>
+<p><strong>Accepted labels</strong> are R, Resistant, S and Susceptible. Case and surrounding spaces do not matter. All other labels, including intermediate results and numeric measurements, are counted separately and excluded from agreement.</p>
+<p><strong>Agreement</strong> is the number of matching pairs divided by the number of complete pairs. A dash means no denominator. When all lab results have one outcome, a constant answer could match every row without distinguishing the two outcomes.</p>
+<p><strong>To compare two existing reports</strong>, include a column headed <code>Prediction B</code> in your CSV. The top section always uses <code>Genomic Prediction</code> as A. The comparison uses the same records for both reports and excludes rows missing either label. A single column cannot compare two methods.</p>
+<p><strong>Refresh manually.</strong> Reimport after each sheet update. No connection to a Google account is required. A CSV summary contains aggregate results only. This is an educational review of existing records.</p>
+</details>
+<footer>Only recorded labels are scored. No genetic features are analyzed. Reload to discard imported data.</footer>
+</main>
+<script id="snapshot" type="application/json">null</script>
+<script id="engine">
+'use strict';
+
+// Parse quoted CSV and clipboard TSV. Keep empty leading cells and quoted line breaks.
+function parseTable(input, separator) {
+  if (!input || !input.trim()) throw Error('Choose a CSV or paste a table with its headers.');
+  if (input.length > 8000000) throw Error('This table is too large. Copy just the two result columns with their headers.');
+  const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const rows = [];
+  let row = [], cell = '', quoted = false, closed = false;
+  for (let i = 0; i <= text.length; i++) {
+    const ch = i === text.length ? '\n' : text[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (ch === separator || ch === '\n') {
+      if (row.length >= 512 || rows.length >= 100000) throw Error('Use tables under 100,000 rows and up to 512 columns.');
+      row.push(cell.trim());
+      cell = '';
+      closed = false;
+      if (ch === '\n') {
+        rows.push(row);
+        row = [];
+      }
+    } else if (closed) {
+      throw Error('Unexpected text after a quoted cell. Export a fresh CSV from the data tab.');
+    } else if (ch === '"' && !cell) quoted = true;
+    else cell += ch;
+  }
+  if (quoted) throw Error('A quoted cell is incomplete. Copy the complete range or export a fresh CSV.');
+  return rows;
+}
+
+const normalize = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+function label(value) {
+  switch (normalize(value)) {
+    case 'r': case 'resistant': return 'R';
+    case 's': case 'susceptible': return 'S';
+    default: return '';
+  }
+}
+
+// The only accepted input fields are identifiers, the study group and existing labels.
+// The other columns of a full tracker export are discarded here.
+function readReports(input, separator) {
+  const rows = Array.isArray(input) ? input : parseTable(input, separator);
+  const fields = ['genomic prediction', 'laboratory result', 'prediction b', 'isolate id', 'biosample id', 'selected antibiotic'];
+  const headerAt = rows.slice(0, 30).findIndex(r => {
+    const h = r.map(normalize);
+    return h.includes(fields[0]) && h.includes(fields[1]);
+  });
+  if (headerAt < 0) throw Error('Include both header cells, “Genomic Prediction” and “Laboratory Result”. Use Sheet1 or paste J5:K through your last record.');
+  const headers = rows[headerAt].map(normalize);
+  const indexes = fields.map(f => {
+    if (headers.indexOf(f) !== headers.lastIndexOf(f)) throw Error('Two columns have the same heading. Check the header row.');
+    return headers.indexOf(f);
+  });
+  const [a, lab, b, id, bio, drug] = indexes;
+  if ((id < 0) !== (bio < 0)) throw Error('Include both ID columns for duplicate checks, or copy just the result columns.');
+  if (id >= 0 && drug < 0) throw Error('The full tracker needs the Selected Antibiotic column. Include it or paste results from one group only.');
+  const reports = [];
+  const groups = new Map();
+  for (const row of rows.slice(headerAt + 1)) {
+    if (row.length > headers.length && row.slice(headers.length).some(Boolean))
+      throw Error('An entry extends past the headers. Check delimiters or download a new CSV.');
+    const values = indexes.map(i => normalize(row[i]));
+    const [first, reference, second, isolate, sample, group] = values;
+    if (!first && !reference && !second && !isolate && !sample) continue; // template rows
+    if (first === fields[0] || reference === fields[1]) throw Error('A header repeats inside the data. Import one table at a time.');
+    if (group) groups.set(group, String(row[drug]).trim());
+    reports.push({a: first, lab: reference, b: second, isolate, sample, group});
+  }
+  if (!reports.length) throw Error('No records below these headers. Include the rows with results.');
+  return {reports, groups, hasB: b >= 0, hasIDs: id >= 0, hasGroup: drug >= 0};
+}
+
+function tally(records, key) {
+  const counts = new Map();
+  for (const r of records) if (r[key]) counts.set(r[key], (counts.get(r[key]) || 0) + 1);
+  return counts;
+}
+
+function matrix() { return {RR: 0, RS: 0, SR: 0, SS: 0}; }
+function measure(table) {
+  const n = table.RR + table.RS + table.SR + table.SS;
+  const matches = table.RR + table.SS;
+  return {n, matches, fraction: n ? matches / n : null, table};
+}
+
+function summarize(data, group) {
+  if (data.hasGroup && !data.groups.has(group)) throw Error('Choose a group present in the table. Check the Selected Antibiotic column.');
+  const eligible = data.reports.filter(r => !data.hasGroup || r.group === group);
+  const ids = tally(eligible, 'isolate'), bios = tally(eligible, 'sample');
+  const skipped = {outside: data.reports.length - eligible.length, noID: 0, repeated: 0, noLab: 0, otherLab: 0};
+  const labCounts = {R: 0, S: 0};
+  const primary = matrix(), jointA = matrix(), jointB = matrix();
+  let missing = 0, other = 0, bMissing = 0, bOther = 0;
+  let both = 0, onlyA = 0, onlyB = 0, neither = 0;
+  for (const row of eligible) {
+    if (data.hasIDs && (!row.isolate || !row.sample)) { skipped.noID++; continue; }
+    if (data.hasIDs && (ids.get(row.isolate) > 1 || bios.get(row.sample) > 1)) { skipped.repeated++; continue; }
+    const lab = label(row.lab), a = label(row.a), b = label(row.b);
+    if (!lab) { if (row.lab) skipped.otherLab++; else skipped.noLab++; continue; }
+    labCounts[lab]++;
+    if (a) primary[lab + a]++;
+    else if (row.a) other++;
+    else missing++;
+    if (!data.hasB) continue;
+    if (!b) { if (row.b) bOther++; else bMissing++; }
+    if (!a || !b) continue;
+    jointA[lab + a]++;
+    jointB[lab + b]++;
+    if (lab === a && lab === b) both++;
+    else if (lab === a) onlyA++;
+    else if (lab === b) onlyB++;
+    else neither++;
+  }
+  return {
+    total: data.reports.length, hasIDs: data.hasIDs, skipped, labCounts, missing, other,
+    primary: measure(primary),
+    comparison: data.hasB ? {a: measure(jointA), b: measure(jointB), both, onlyA, onlyB, neither, bMissing, bOther} : null
+  };
+}
+
+function coverage(result) {
+  const t = result.table;
+  return {R: t.RR + t.RS, S: t.SR + t.SS};
+}
+function percent(fraction) {
+  if (fraction === null) return '—';
+  return (100 * fraction).toFixed(1).replace(/\.0$/, '') + '%';
+}
+function caveat(result, lab) {
+  if (!lab.R && !lab.S) return 'No eligible laboratory results. Review the exclusions below.';
+  if (!result.n) {
+    const missing = !lab.R || !lab.S ? ' Only one lab outcome is represented.' : '';
+    return 'No complete pairs. Agreement is undefined until both labels are available on the same record.' + missing;
+  }
+  const mix = coverage(result);
+  if (!mix.R || !mix.S) return 'All paired lab results fall in one category. Agreement here cannot show how well both outcomes are distinguished.';
+  return 'Both lab outcomes appear in the paired records. Agreement describes this sample only. Missing reports or selection criteria can bias the result.';
+}
+
+// Classify sources by their contents. Study summaries never add observations to a tracker.
+function classify(name, rows) {
+  const top = rows.slice(0, 30).map(row => Array.from(row, normalize));
+  const has = (...names) => top.some(row => names.every(n => row.includes(n)));
+  const entry = {name, kind: 'Unrecognized', note: 'No matching record or summary headers. Review this source separately.'};
+  const labOnly = inspectLabTable(rows);
+  if (labOnly) return {name, ...labOnly};
+  if (has('genomic prediction', 'laboratory result')) {
+    try {
+      const data = readReports(rows);
+      if (data.groups.size > 100) throw Error('Too many groups. Check the Selected Antibiotic column.');
+      if (data.hasGroup && !data.groups.size) throw Error('Missing group labels. Check Selected Antibiotic.');
+      entry.kind = data.hasIDs ? 'Individual records' : 'Result columns';
+      entry.note = data.reports.length + (data.reports.length === 1 ? ' row' : ' rows') + ' with IDs or results. ' + (data.hasIDs ? 'Checks both IDs for repeats within each group.' : 'Pairing and duplicate checks require the full tracker.');
+      entry.data = data;
+    } catch (error) {
+      entry.kind = 'Check table';
+      entry.note = error.message;
+    }
+  } else if (has('laboratory result', 'count') || has('laboratory result','share of recorded results')) {
+    entry.kind = 'Summary only';
+    const findCount = key => {
+      const item = rows.find(r => normalize(r[0]) === key);
+      return item && /^\d+$/.test(normalize(item[1])) ? Number(item[1]) : null;
+    };
+    const R = findCount('resistant'), S = findCount('susceptible');
+    if (R !== null && S !== null) entry.totals = {R, S};
+    entry.note = (entry.totals ? R + ' resistant and ' + S + ' susceptible. ' : '') +
+      'Counts only. Do not add these rows to the tracker or count the same records twice.';
+  } else if (top.some(r => r.includes('isolate count') && r.some(v => /\bmic\b/.test(v)))) {
+    entry.kind = 'Grouped measurements';
+    const header = top.findIndex(r => r.includes('isolate count') && r.some(v => /\bmic\b/.test(v)));
+    const count = top[header].indexOf('isolate count'), level = top[header].findIndex(v => /\bmic\b/.test(v));
+    let total = 0, bins = 0, reported = null, bad = false;
+    for (const row of rows.slice(header + 1)) {
+      const key = normalize(row[level]), value = normalize(row[count]);
+      if (key === 'total') { if (/^\d+$/.test(value)) reported = Number(value); break; }
+      if (key && Number.isFinite(Number(key))) {
+        if (!/^\d+$/.test(value)) bad = true;
+        else { total += Number(value); bins++; }
+      }
+    }
+    entry.note = bins + ' numeric groups with ' + total + ' observations. ' +
+      (bad || (reported !== null && reported !== total) ? 'Check the counts against the stated total. ' : '') +
+      'No individual prediction and lab pairs. Leave measurements in their original units.';
+  } else if (has('published study') || has('amr background research') || has('pdf page')) {
+    entry.kind = 'Background';
+    const where = top.findIndex(r => r.includes('published study'));
+    const studies = where < 0 ? [] : rows.slice(where + 1).filter(r => /\b(?:19|20)\d{2}\b/.test(String(r[0] || '')));
+    entry.note = (studies.length ? studies.length + (studies.length === 1 ? ' study reference. ' : ' study references. ') : '') +
+      'Use for context and citations. These notes do not supply individual matched results.';
+    entry.references = studies.map(r => String(r[0]).slice(0,100));
+  } else if (has('laboratory result') || has('genomic prediction') || has('biosample id') || has('isolate id')) {
+    entry.kind = 'Incomplete records';
+    entry.note = 'Missing headers needed for agreement. Check for Genomic Prediction and Laboratory Result in the same row.';
+  }
+  return entry;
+}
+
+function inspectSources(tables) {
+  const sources = tables.map(t => classify(t.name, t.rows));
+  const catalog = sources.map(({data, ...info}) => info);
+  const reports = [];
+  for (const source of sources) {
+    if (!source.data) continue;
+    const data = source.data;
+    const groups = data.hasGroup ? [...data.groups] : [['','']];
+    for (const [key, group] of groups) {
+      reports.push({title: source.name + (group ? ' · ' + group : ''), result: summarize(data, key)});
+    }
+  }
+  return {catalog, reports};
+}
+
+function conclusion(report) {
+  if (!report) return 'No table provides a usable set of result columns. Summaries and references cannot be converted into matched records.';
+  const pair = report.comparison;
+  if (!pair) {
+    const missing = report.missing ? report.missing + (report.missing === 1 ? ' eligible lab result lacks' : ' eligible lab results lack') + ' a reported prediction. ' : '';
+    return missing + 'This table has one prediction column. Comparing two methods requires two independently reported results for the same records.';
+  }
+  if (!pair.a.n) return 'No record has both reports and a recognized lab outcome. The two methods cannot be compared yet.';
+  const mix = coverage(pair.a);
+  if (!mix.R || !mix.S) return 'The shared records include only one laboratory outcome. They cannot establish how well either method distinguishes both outcomes.';
+  return 'The report compares existing results on ' + pair.a.n + ' shared records. Differences are descriptive. They do not establish that a method works better in other samples.';
+}
+
+// A laboratory-only table is described independently. Never link its rows to a tracker.
+function inspectLabTable(rows) {
+  const canonical = x => normalize(x).replace(/^#\s*/, '').replace(/[_-]+/g, ' ');
+  const headers = rows.slice(0, 30).map(row => Array.from(row, canonical));
+  const pos = headers.findIndex(h => h.includes('scientific name') && h.includes('antibiotic') &&
+    (h.includes('resistance phenotype') || h.includes('phenotype')));
+  if (pos < 0) return null;
+  const h = headers[pos], species = h.indexOf('scientific name'), drug = h.indexOf('antibiotic');
+  const outcome = h.includes('resistance phenotype') ? h.indexOf('resistance phenotype') : h.indexOf('phenotype');
+  const totals = {rows:0, scope:0, R:0, S:0, other:0, missing:0};
+  for (let i=pos+1; i<rows.length; i++) {
+    const row = rows[i];
+    if (!row.some(x => normalize(x))) continue;
+    totals.rows++;
+    if (normalize(row[species]) !== 'escherichia coli' || normalize(row[drug]) !== 'ciprofloxacin') continue;
+    totals.scope++;
+    totals[label(row[outcome]) || (normalize(row[outcome]) ? 'other' : 'missing')]++;
+  }
+  return {
+    kind:'Laboratory only',
+    note: totals.scope + ' of ' + totals.rows + ' test rows match the exact species and drug names. ' +
+      totals.R + ' resistant, ' + totals.S + ' susceptible, ' + totals.other + ' other, ' + totals.missing +
+      ' blank. Tests may repeat. No independent predictions were inferred or linked.',
+    tests:totals
+  };
+}
+// Read standard Sheets workbook exports locally. Only parse workbook metadata,
+// shared strings and worksheet values. Never evaluate formulas or fetch links.
+async function readWorkbook(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  const u16 = p => view.getUint16(p, true);
+  const u32 = p => view.getUint32(p, true);
+  const decode = data => new TextDecoder().decode(data);
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 65557) && u32(end) !== 0x06054b50) end--;
+  if (end < Math.max(0, bytes.length - 65557)) throw Error('Invalid workbook. Choose a Google Sheets .xlsx export.');
+  const files = new Map();
+  let p = u32(end + 16), remaining = 32000000;
+  if (u16(end + 10) > 1200) throw Error('Too many workbook components. Use CSV instead.');
+  for (let n = u16(end + 10); n > 0; n--) {
+    if (u32(p) !== 0x02014b50 || (u16(p + 8) & 1)) throw Error('Unsupported or encrypted workbook.');
+    const length = u16(p+28);
+    const name = decode(bytes.subarray(p+46, p+46+length));
+    files.set(name, {method:u16(p+10), compressed:u32(p+20), size:u32(p+24), offset:u32(p+42)});
+    p += 46 + length + u16(p+30) + u16(p+32);
+  }
+  async function xml(name) {
+    const item = files.get(name);
+    if (!item) throw Error('Missing workbook component. Choose a fresh .xlsx export.');
+    const {method, compressed, size, offset} = item;
+    if (size > remaining || u32(offset) !== 0x04034b50) throw Error('Large or damaged workbook. Use CSV instead.');
+    remaining -= size;
+    const start = offset + 30 + u16(offset+26) + u16(offset+28);
+    const body = bytes.subarray(start,start+compressed);
+    let content;
+    if (method === 0) content = body;
+    else if (method === 8) {
+      let stream;
+      try { stream = new DecompressionStream('deflate-raw'); }
+      catch { throw Error('This browser cannot open Excel files. Try a newer browser or CSV.'); }
+      const reader = new Blob([body]).stream().pipeThrough(stream).getReader();
+      content = new Uint8Array(size);
+      let used = 0;
+      for (;;) {
+        const part = await reader.read();
+        if (part.done) break;
+        if (used + part.value.length > size) { await reader.cancel(); throw Error('Invalid compressed size.'); }
+        content.set(part.value, used);
+        used += part.value.length;
+      }
+      if (used !== size) throw Error('Incomplete workbook.');
+    } else throw Error('Unsupported compression. Use a Google Sheets .xlsx export.');
+    const raw = decode(content);
+    if (content.length !== size || /<!DOCTYPE|<!ENTITY/i.test(raw)) throw Error('Unsupported workbook structure.');
+    const doc = new DOMParser().parseFromString(raw, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw Error('Malformed worksheet XML.');
+    return doc;
+  }
+  const tags = (node, name) => Array.from(node.getElementsByTagNameNS('*', name));
+  const strings = node => tags(node, 't').map(t => t.textContent).join('');
+  const book = await xml('xl/workbook.xml');
+  const links = new Map(tags(await xml('xl/_rels/workbook.xml.rels'), 'Relationship')
+    .filter(x => x.getAttribute('TargetMode') !== 'External')
+    .map(x => [x.getAttribute('Id'), x.getAttribute('Target')]));
+  const shared = files.has('xl/sharedStrings.xml') ? tags(await xml('xl/sharedStrings.xml'), 'si').map(strings) : [];
+  const tables = [];
+  for (const sheet of tags(book, 'sheet')) {
+    const target = links.get(sheet.getAttribute('r:id') ||
+      sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'));
+    if (!target) throw Error('Worksheet reference missing. Export again as .xlsx or use CSV.');
+    const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    if (!/^xl\/worksheets\/[^/]+\.xml$/.test(path)) continue;
+    const doc = await xml(path), rows = [];
+    for (const row of tags(doc, 'row')) {
+      const values = [];
+      for (const cell of tags(row, 'c')) {
+        const ref = (cell.getAttribute('r') || '').match(/^[A-Z]+/);
+        if (!ref) throw Error('Missing Excel cell address. Export as CSV.');
+        let column = 0;
+        for (const letter of ref[0]) column = column * 26 + letter.charCodeAt(0) - 64;
+        const type = cell.getAttribute('t');
+        let value = type === 'inlineStr' ? strings(cell) : tags(cell, 'v')[0]?.textContent || '';
+        if (type === 's') value = shared[Number(value)] || '';
+        if (!value) continue;
+        if (column > 512) throw Error('More than 512 columns. Export a narrower CSV.');
+        values[column-1] = value;
+      }
+      if (values.length) rows.push(values);
+    }
+    tables.push({name: sheet.getAttribute('name'), rows});
+  }
+  if (!tables.length) throw Error('No readable worksheets.');
+  return tables;
+}
+// These source notes describe published aggregates, never individual isolates.
+const sources = [
+  ['NCBI AST Browser','Laboratory data','Reports submitted test outcomes. A lab result cannot serve as an independent genomic prediction. Import an AST table to count tests separately.', 'https://www.ncbi.nlm.nih.gov/pathogens/docs/ast/'],
+  ['Pataki et al. (2020)','Closest measurement study','704 E. coli samples with ciprofloxacin minimum inhibitory concentration (MIC) measurements. A distribution of MICs does not provide paired predictions and categorical results.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7490380/'],
+  ['Sanchez et al. (2012)','Historical surveillance','Among U.S. outpatient urinary E. coli isolates, reported ciprofloxacin resistance rose from 3% in 2000 to 17.1% in 2010. These historical percentages cannot be used as an expected score for the tracker.', 'https://pubmed.ncbi.nlm.nih.gov/22252813/'],
+  ['Moradigaravand et al. (2018)','Broader study','1,936 strains across 11 antibiotics. The study-wide count cannot be treated as a count of matched records for one drug.', 'https://pubmed.ncbi.nlm.nih.gov/30550564/'],
+  ['Barczak et al. (2012)','Different measurement','This paper concerns RNA signatures. It provides background on other ways of measuring susceptibility.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3341018/'],
+  ['Matamoros et al. (2020)','Source description','This article describes a data repository. Do not count the repository and studies that reuse its records as independent groups.', 'https://pubmed.ncbi.nlm.nih.gov/32255760/']
+];
+
+// The search is fixed. Imported workbook values never enter a network request.
+const query = '("Escherichia coli"[Title/Abstract] OR "E. coli"[Title/Abstract]) AND ciprofloxacin[Title/Abstract] AND (surveillance[Title/Abstract] OR "population-based"[Title/Abstract]) AND (susceptibility[Title/Abstract] OR resistance[Title/Abstract])';
+const pubmed = 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(query);
+async function lookupPapers(getJSON, pause) {
+  const root = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
+  const search = await getJSON(root + 'esearch.fcgi?db=pubmed&retmode=json&retmax=10&sort=pub+date&term=' + encodeURIComponent(query));
+  const ids = search.esearchresult?.idlist;
+  if (!Array.isArray(ids) || ids.some(x => !/^\d+$/.test(x))) throw Error('Invalid search response.');
+  if (!ids.length) return [];
+  await pause(450);
+  const json = await getJSON(root + 'esummary.fcgi?db=pubmed&retmode=json&id=' + ids.slice(0,10).join(','));
+  if (!json.result) throw Error('Summary unavailable.');
+  return ids.filter(id => json.result[id]?.title).map(id => {
+    const record = json.result[id];
+    return [record.title, [record.source, record.pubdate].filter(Boolean).join(' · '),
+      'Search result only. Check the study population, drug and outcome before citing.',
+      'https://pubmed.ncbi.nlm.nih.gov/' + id + '/'];
+  });
+}
+
+// Sanchez et al., Table 1. Test count is for the entire period and one drug.
+const surveillance = {
+  years: [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010],
+  rates: [3,3.7,5,6.2,7.5,9.7,12.2,14.1,16,16.3,17.1],
+  tests: 1836598,
+  source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3318377/'
+};
+function trend(data) {
+  const rates = data.rates;
+  const difference = rates[rates.length-1] - rates[0];
+  return {difference: Number(difference.toFixed(1)),
+    rows: data.years.map((year,i) => ['Sanchez et al. (2012)',year + ' resistance (%)',rates[i],data.source])};
+}
+</script>
+<script id="ui">
+'use strict';
+const el = id => document.getElementById(id);
+const write = (id, value) => { el(id).textContent = String(value); };
+const show = (id, visible) => { el(id).hidden = !visible; };
+const put = (parent, tag, text) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  parent.append(node);
+  return node;
+};
+function item(parent, name, type, note, url) {
+  const row = put(parent, 'div'); row.className = 'item';
+  const left = put(row,'div');
+  const title = put(left,'strong');
+  if (url) {
+    const a = put(title,'a',name + ' ↗');
+    a.href = url; a.rel = 'noopener noreferrer'; a.target = '_blank';
+  } else title.textContent = name;
+  put(left, 'small', type);
+  put(row,'p',note);
+}
+function checks(s) {
+  return [
+    ['Outside this group or missing a group', s.skipped.outside],
+    ['Missing one or both IDs',s.skipped.noID],
+    ['Rows with a repeated ID',s.skipped.repeated],
+    ['Missing lab result',s.skipped.noLab],
+    ['Other lab label',s.skipped.otherLab],
+    ['Eligible lab result, blank prediction A',s.missing],
+    ['Eligible lab result, other prediction A label',s.other]
+  ];
+}
+let current = null, selected = 0, recent = [], generation = 0;
+function drawSelected() {
+  selected = Number(el('group').value || 0);
+  const chosen = current.reports[selected];
+  const s = chosen?.result;
+  show('paired', !!s);
+  write('conclusion', (chosen ? chosen.title + ' — ' : '') + conclusion(s));
+  write('consistency','');
+  if (!s) return;
+  const {R,S} = s.labCounts, n = R + S, a = s.primary;
+  if (current.reports.length === 1) {
+    const summaries = current.catalog.filter(t => t.totals);
+    if (summaries.length === 1) {
+      const ref = summaries[0].totals;
+      write('consistency',ref.R === R && ref.S === S
+        ? 'The summary counts match the eligible lab counts. They were counted once.'
+        : 'Summary counts differ from eligible lab counts. Check dates, duplicates and group definitions.');
+    }
+  }
+  write('nlab',n); write('read',s.total + ' input rows before checks');
+  write('npairs',a.n); write('coverage',n ? percent(a.n/n) + ' of lab results paired' : 'No eligible results');
+  write('rate',percent(a.fraction)); write('agreed',a.n ? a.matches + ' of ' + a.n + ' pairs match' : 'No pairs to score');
+  write('notice',caveat(a,s.labCounts));
+  const mix = coverage(a);
+  el('notice').classList.toggle('good',!!(mix.R && mix.S));
+  for (const [key,count] of [['r',R],['s',S]]) {
+    el(key+'bar').style.width = (n ? 100*count/n : 0) + '%';
+    write(key,count + (n ? '  (' + percent(count/n) + ')' : ''));
+  }
+  for (const [key,value] of Object.entries(a.table)) write(key,value);
+  write('pairNote',a.n ? 'The shaded diagonal counts matches. R means resistant and S means susceptible.' :
+    'No scored records. A blank prediction is missing information and never counts as a mismatch.');
+  const c = s.comparison;
+  show('comparison', !!c);
+  if (c) {
+    write('shared',c.a.n + ' records have a lab result and both reports. Among eligible lab records, B is blank in ' +
+      c.bMissing + ' and has another label in ' + c.bOther + '.');
+    for (const key of ['a','b']) {
+      write(key+'Match',c[key].matches + ' / ' + c[key].n);
+      write(key+'Rate',percent(c[key].fraction));
+    }
+    write('joint','Both agree with the lab in ' + c.both + ' records. A alone agrees in ' + c.onlyA +
+      ', B alone in ' + c.onlyB + ', and neither in ' + c.neither + '.');
+    write('warning',caveat(c.a,s.labCounts));
+  }
+  write('auditTitle','Record checks · ' + (s.total - a.n) + ' rows outside the main comparison');
+  const block = el('checks'); block.replaceChildren();
+  for (const [reason, count] of checks(s)) {
+    if (!s.hasIDs && reason.includes('ID')) continue;
+    const line = put(block,'div'); line.className='line';
+    put(line,'span',reason); put(line,'strong',count);
+  }
+  write('idNote',s.hasIDs ? 'All rows with a repeated isolate or BioSample ID in this group are set aside. Rows with missing IDs are counted first. Empty templates are ignored. Species and source independence require separate verification.' :
+    'ID checks unavailable. Confirm one row per sample, a single study group and correct pairing before drawing conclusions.');
+}
+function resetForm() {
+  el('paste').value = ''; el('file').value = '';
+  show('error',false); show('busy',false);
+}
+function display(book, title, demo=false, snapshot=false) {
+  current = {...book, title, demo};
+  resetForm();
+  show('loader',false); show('actions',true); show('report',true);
+  if (el('notes')) show('notes',snapshot);
+  show('demoFlag',demo); write('source',title);
+  const n = book.catalog.length, m = book.reports.length;
+  write('scopeTitle',n + (n === 1 ? ' table reviewed' : ' tables reviewed') + ' · ' +
+    m + (m === 1 ? ' group with result columns' : ' groups with result columns'));
+  el('catalog').replaceChildren();
+  for (const x of book.catalog) item(el('catalog'), x.name, x.kind, x.note + (x.references?.length ? ' ' + x.references.join(', ') + '.' : ''));
+  el('group').replaceChildren();
+  book.reports.forEach((r,i) => { put(el('group'),'option',r.title).value = String(i); });
+  const preferred = book.reports.findIndex(x => /· Ciprofloxacin$/i.test(x.title));
+  el('group').value = String(Math.max(0,preferred));
+  show('groupBox',m > 1);
+  drawSelected();
+  if (!snapshot) el('source').focus();
+}
+function fail(error) {
+  show('busy',false); show('error',true);
+  write('error',error.message + (current ? ' The previous report remains below.' : ''));
+}
+el('group').onchange = drawSelected;
+el('update').onclick = () => { show('loader',true); show('close',true); el('file').focus(); };
+el('close').onclick = () => { generation++; resetForm(); show('loader',false); };
+el('clear').onclick = () => {
+  generation++; current=null; resetForm();
+  for (const id of ['catalog','group','checks']) el(id).replaceChildren();
+  for (const id of ['report','actions','close']) show(id,false);
+  if (el('notes')) show('notes',false);
+  show('loader',true);
+};
+el('demo').onclick = () => {
+  generation++;
+  display(inspectSources([{name:'Fictional tracker',rows:[
+    ['Genomic Prediction','Laboratory Result','Prediction B'],
+    ['R','R','R'],['S','S','R'],['S','R','R'],['R','S','S'],['R','R',''],['','S','S']
+  ]}]),'Practice data',true);
+};
+el('analyze').onclick = () => {
+  generation++;
+  try {
+    const text = el('paste').value;
+    const rows = parseTable(text, text.includes('\t') ? '\t' : ',');
+    const book = inspectSources([{name:'Pasted table',rows}]);
+    if (book.catalog[0].kind === 'Unrecognized') throw Error('Include the header row. Use J5:K through the last record.');
+    display(book,'Pasted results');
+  } catch(error) { fail(error); }
+};
+el('file').onchange = async event => {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  const request = ++generation;
+  show('error',false); show('busy',true);
+  try {
+    if (files.reduce((n,f) => n + f.size,0) > 16000000 || files.length > 20)
+      throw Error('Select up to 20 files totaling at most 16 MB.');
+    if (files.filter(f => /\.xlsx$/i.test(f.name)).length > 1) throw Error('Select one workbook at a time. You can include CSV or TSV tables alongside it.');
+    const tables = [];
+    for (const file of files) {
+      if (/\.xlsx$/i.test(file.name)) tables.push(...await readWorkbook(await file.arrayBuffer()));
+      else {
+        const input = await file.text();
+        const separator = /\.csv$/i.test(file.name) ? ',' : (input.includes('\t') ? '\t' : ',');
+        tables.push({name:file.name, rows:parseTable(input,separator)});
+      }
+    }
+    if (request === generation) display(inspectSources(tables), 'Imported data · ' + new Date().toLocaleDateString());
+  } catch(error) { if (request === generation) { el('file').value = ''; fail(error); } }
+};
+el('print').onclick = () => window.print();
+function csvCell(value) {
+  const text = String(value ?? '');
+  return '"' + (/^[\s\u0000-\u001f]*[=+@-]/.test(text) ? "'" : '') + text.replace(/"/g,'""') + '"';
+}
+function exportSummary(book, articles) {
+  const lines = [['Source','Measure','Result','Reference'],[book.title,'Report',book.demo ? 'Fictional example' : 'Aggregate review']];
+  for (const row of book.catalog) lines.push([row.name,row.kind,row.note]);
+  for (const {title,result:s} of book.reports) {
+    const add = (key,val) => lines.push([title,key,val]);
+    add('Research question',conclusion(s)); add('ID checks',s.hasIDs ? 'Applied' : 'Unavailable');
+    add('Input rows',s.total); add('Lab R',s.labCounts.R); add('Lab S',s.labCounts.S);
+    for (const [key,val] of checks(s)) add(key,val);
+    add('Pairs',s.primary.n); add('Matches',s.primary.matches); add('Agreement',percent(s.primary.fraction));
+    add('Interpretation',caveat(s.primary,s.labCounts));
+    for (const [pair,n] of Object.entries(s.primary.table)) add('Lab ' + pair[0] + ' / Report ' + pair[1],n);
+    if (s.comparison) {
+      const c = s.comparison;
+      add('Both reports present with lab',c.a.n);
+      for (const key of ['a','b']) add('Shared agreement '+key.toUpperCase(),percent(c[key].fraction));
+      for (const key of ['both','onlyA','onlyB','neither','bMissing','bOther']) add(key,c[key]);
+    }
+  }
+  lines.push(...sources,...trend(surveillance).rows,...articles);
+  return lines.map(row => [0,1,2,3].map(i => csvCell(row[i])).join(',')).join('\r\n');
+}
+el('save').onclick = () => {
+  const url = URL.createObjectURL(new Blob([exportSummary(current,recent)],{type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.download=current.demo?'fictional-example.csv':'dataset-review.csv';
+  a.href=url; a.click(); setTimeout(() => URL.revokeObjectURL(url),1500);
+};
+for(const row of sources) item(el('public'),...row);
+el('queryLink').href = pubmed;
+el('find').onclick = async () => {
+  el('find').disabled=true; write('network','Checking PubMed…');
+  try {
+    const papers = await lookupPapers(async url => {
+      const response = await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error('Search unavailable');
+      return response.json();
+    },ms => new Promise(resolve => setTimeout(resolve,ms)));
+    recent = papers;
+    el('papers').replaceChildren();
+    write('network',papers.length + ' PubMed citations returned. These are leads for background reading.');
+    for (const row of papers) item(el('papers'),...row);
+  } catch {
+    write('network','Live results unavailable. Use the direct PubMed search link below. The offline guide is still available.');
+  } finally { setTimeout(() => { el('find').disabled=false; },1000); }
+};
+const snapshot = JSON.parse(el('snapshot').textContent);
+if (snapshot) display(snapshot,snapshot.title,false,true);
+
+const historical = trend(surveillance);
+for (const [,year,rate] of historical.rows) {
+  const column = put(el('plot'),'div');
+  put(column,'strong',rate + '%');
+  const bar = put(column,'span');
+  bar.style.height = (rate * 7) + 'px';
+  bar.style.setProperty('--rate', (rate * 5) + '%');
+  put(column,'small',year.substring(0,4));
+}
+write('trendNote','The reported share rose by ' + historical.difference +
+  ' percentage points over the period. The study included ' + surveillance.tests.toLocaleString('en-US') +
+  ' ciprofloxacin test results across all eleven years. These rates describe a different population and do not measure prediction accuracy.');
+</script>
+</body>
+</html>
