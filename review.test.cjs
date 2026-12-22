@@ -1,0 +1,153 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const script = id => html.split('<script id="' + id + '">')[1].split('</script>')[0];
+const d = vm.createContext({TextDecoder, Blob, DecompressionStream});
+vm.runInContext(script('engine'), d);
+const plain = v => JSON.parse(JSON.stringify(v));
+const pair = ['Genomic Prediction','Laboratory Result'];
+const full = ['Isolate ID','BioSample ID','Selected Antibiotic',...pair];
+const scan = rows => d.inspectSources([{name:'Fixture',rows}]);
+const single = rows => scan(rows).reports[0].result;
+
+test('CSV handles preamble, quotes, blank prediction, commas and multiline notes', () => {
+  const rows = d.parseTable('\uFEFFTitle\r\n\n\n\nGenomic Prediction,Laboratory Result,Notes\r\n,Resistant,"1, ""2""\n3"\r\nS,S,',',');
+  assert.equal(rows[5][2],'1, "2"\n3');
+  const x = single(rows);
+  assert.equal(x.missing,1);
+  assert.equal(x.primary.n,1);
+  assert.equal(x.primary.fraction,1);
+});
+test('missing does not mean incorrect, and identical lab results trigger a warning',()=>{
+  const s = single([pair,['','resistant'],['',' R '],['','']]);
+  assert.equal(s.primary.fraction,null);
+  assert.equal(d.percent(null),'—');
+  assert.equal(s.missing,2);
+  assert.match(d.caveat(s.primary,s.labCounts),/one lab outcome/);
+  assert.match(d.conclusion(s),/one prediction column/);
+});
+test('an actual zero is displayed as zero',()=>{
+  const s = single(d.parseTable('Genomic Prediction\tLaboratory Result\nS\tR\nR\tS','\t'));
+  assert.equal(d.percent(s.primary.fraction),'0%');
+  assert.deepEqual(plain(s.primary.table),{RR:0,RS:1,SR:1,SS:0});
+});
+test('all outcomes, invalid entries, blank labels and case differences',()=>{
+  const s = single([pair,['R','resistant'],[' susceptible ','R'],['r','S'],['S','S'],['I','S'],['r','I'],['','S'],['S','']]);
+  assert.deepEqual(plain(s.primary.table),{RR:1,RS:1,SR:1,SS:1});
+  assert.equal(s.primary.fraction,0.5);
+  assert.equal(s.missing,1);
+  assert.equal(s.other,1);
+  assert.equal(s.skipped.noLab,1);
+  assert.equal(s.skipped.otherLab,1);
+  assert.equal(s.total,8);
+});
+test('duplicate IDs removed in each group, including first occurrence, template ignored',()=>{
+  const book = scan([full,['X','1','A','R','R'],['x','2','a','R','R'],['Y','3','A','S','S'],
+    ['Z','3','A','S','S'],['','4','A','R','S'],['','','A'],['X','1','B','R','S'],['L','8','','S','R']]);
+  assert.equal(book.reports.length,2);
+  const s = book.reports[0].result;
+  assert.equal(s.total,7);
+  assert.equal(s.skipped.noID,1);
+  assert.equal(s.skipped.outside,2);
+  assert.equal(s.skipped.repeated,4);
+  assert.equal(s.primary.n,0);
+  assert.equal(book.reports[1].result.primary.n,1);
+  assert.doesNotMatch(JSON.stringify(book),/"X"/);
+});
+test('paired comparison uses the intersection and keeps both directions of disagreement',()=>{
+  const s = single([[...pair,'Prediction B'],['R','R','R'],['S','R','R'],['R','R','S'],['R','S','R'],['S','S',''],['','R','R']]);
+  assert.equal(s.primary.n,5);
+  const c = s.comparison;
+  assert.equal(c.a.n,4); assert.equal(c.b.n,4);
+  assert.deepEqual([c.both,c.onlyA,c.onlyB,c.neither],[1,1,1,1]);
+  assert.equal(c.bMissing,1);
+});
+test('summary, grouped measurements and background notes never inflate the tracker',()=>{
+  const x = d.inspectSources([
+    {name:'A',rows:[pair,['S','S']]},
+    {name:'B',rows:[['Laboratory Result','Count'],['Resistant','0'],['Susceptible','1']]},
+    {name:'C',rows:[['Drug MIC (units)','Isolate count'],['0.5','4'],['1','3'],['Total','8']]},
+    {name:'D',rows:[['Published study','Scope'],['Example (2020)','Review']]},
+    {name:'E',rows:[['Non-study material']]},
+    {name:'F',rows:[['Laboratory Result']]}
+  ]);
+  assert.equal(x.reports.length,1);
+  assert.equal(x.reports[0].result.total,1);
+  assert.equal(x.catalog[1].totals.S,1);
+  assert.match(x.catalog[2].note,/7 observations.*Check/);
+  assert.equal(x.catalog[3].references.length,1);
+  assert.equal(x.catalog[4].kind,'Unrecognized');
+  assert.equal(x.catalog[5].kind,'Incomplete records');
+});
+test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
+  const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
+    ['Escherichia coli','Ciprofloxacin','R','private'],
+    ['Escherichia coli','Ciprofloxacin','Intermediate','private'],
+    ['Escherichia coli','Ciprofloxacin','','private'],
+    ['Other species','Ciprofloxacin','S','private'],
+    ['Escherichia coli','Other','S','private']];
+  const x = scan(rows);
+  assert.equal(x.reports.length,0);
+  assert.deepEqual(plain(x.catalog[0].tests),{rows:5,scope:3,R:1,S:0,other:1,missing:1});
+  assert.doesNotMatch(JSON.stringify(x),/private/);
+});
+test('bad input is caught before scoring',async()=>{
+  assert.throws(()=>d.parseTable('"unclosed',','),/incomplete/);
+  assert.throws(()=>d.parseTable('  ',','),/Choose/);
+  assert.equal(scan([[...pair,pair[0]],['R','R','R']]).catalog[0].kind,'Check table');
+  assert.equal(scan([pair,pair]).catalog[0].kind,'Check table');
+  assert.equal(scan([full,['Foo','Bar','','R','S']]).reports.length,0);
+  await assert.rejects(d.readWorkbook(new ArrayBuffer(4)),/Invalid/);
+});
+test('public source figures remain separate from counts',()=>{
+  const summary=vm.runInContext('trend(surveillance)',d);
+  assert.equal(summary.difference,14.1);
+  assert.equal(summary.rows.length,11);
+  assert.equal(summary.rows[0][2],3);
+  assert.equal(summary.rows[10][2],17.1);
+});
+test('PubMed requests only use fixed terms and validated public IDs', async()=>{
+  const requests=[];
+  const answer=await d.lookupPapers(async url=>{
+    requests.push(url);
+    return requests.length===1 ? {esearchresult:{idlist:['55']}} : {result:{55:{title:'Fake title',pubdate:'2010'}}};
+  },ms=>assert.ok(ms>=350));
+  assert.equal(answer[0][3],'https://pubmed.ncbi.nlm.nih.gov/55/');
+  assert.match(requests[0],/^https:\/\/eutils.ncbi.nlm.nih.gov\/entrez\/eutils\/esearch/);
+  assert.ok(requests[1].endsWith('&id=55'));
+  await assert.rejects(d.lookupPapers(async()=>({esearchresult:{idlist:['bad&input']}})),/Invalid/);
+  assert.equal((await d.lookupPapers(async()=>({esearchresult:{idlist:[]}}))).length,0);
+});
+test('UI state, downloads and imported labels in a minimal DOM',()=>{
+  class Element {
+    constructor() { this.style={setProperty(){}}; this.classList={toggle(){}}; this.children=[]; }
+    append(n){this.children.push(n);}
+    replaceChildren(){this.children=[];}
+    focus(){}
+  }
+  const ids = Object.fromEntries([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
+  ids.snapshot.textContent='null';
+  const document={getElementById:k=>ids[k],createElement:()=>new Element()};
+  const ctx=vm.createContext({document});
+  vm.runInContext(script('engine'),ctx); vm.runInContext(script('ui'),ctx);
+  assert.equal(ids.plot.children.length,11);
+  ids.demo.onclick();
+  assert.equal(ids.npairs.textContent,'5');
+  assert.equal(ids.rate.textContent,'60%');
+  assert.equal(ids.comparison.hidden,false);
+  ids.update.onclick();
+  ids.paste.value='Genomic Prediction\tLaboratory Result\n\tR\n\tR';
+  ids.analyze.onclick();
+  assert.equal(ids.rate.textContent,'—');
+  assert.equal(ids.comparison.hidden,true);
+  assert.equal(ids.nlab.textContent,'2');
+  const summary = vm.runInContext('exportSummary(current,[])',ctx);
+  assert.match(summary,/"Pairs","0"/);
+  assert.match(ctx.csvCell('=x'),/^"'=/);
+  ids.clear.onclick();
+  assert.equal(ids.report.hidden,true);
+  assert.equal(ids.loader.hidden,false);
+});
