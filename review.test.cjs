@@ -182,7 +182,7 @@ test('PubMed requests only use fixed terms and validated public IDs', async()=>{
   await assert.rejects(d.lookupPapers(async()=>({esearchresult:{idlist:['bad&input']}})),/Invalid/);
   assert.equal((await d.lookupPapers(async()=>({esearchresult:{idlist:[]}}))).length,0);
 });
-test('UI state, downloads and imported labels in a minimal DOM',()=>{
+function reviewPage() {
   class Element {
     constructor() { this.style={setProperty(){}}; this.classList={toggle(){}}; this.children=[]; }
     append(n){this.children.push(n);}
@@ -194,6 +194,11 @@ test('UI state, downloads and imported labels in a minimal DOM',()=>{
   const document={getElementById:k=>ids[k],createElement:()=>new Element()};
   const ctx=vm.createContext({document});
   vm.runInContext(script('engine'),ctx); vm.runInContext(script('ui'),ctx);
+  return {ids,ctx};
+}
+
+test('UI state, downloads and imported labels in a minimal DOM',()=>{
+  const {ids,ctx}=reviewPage();
   assert.equal(ids.plot.children.length,11);
   ids.demo.onclick();
   assert.equal(ids.npairs.textContent,'5');
@@ -223,4 +228,25 @@ test('UI state, downloads and imported labels in a minimal DOM',()=>{
   ids.clear.onclick();
   assert.equal(ids.report.hidden,true);
   assert.equal(ids.loader.hidden,false);
+});
+
+test('S03: ambiguous counts stay out of tracker comparisons and the exported summary',()=>{
+  const {ids,ctx}=reviewPage();
+  const tracker={name:'Records',rows:[pair,['R','R'],['S','S']]};
+  const valid={name:'Single',rows:[['Laboratory Result','Count'],['Resistant','1'],['Susceptible','1']]};
+  const repeated={name:'Repeated',rows:[...valid.rows,['Resistant','8'],['Susceptible','2']]};
+  for (const tables of [[tracker,repeated],[tracker,valid,repeated]]) {
+    ctx.display(ctx.inspectSources(tables),'Imported');
+    assert.equal(ids.consistency.textContent,'');
+    assert.equal(ids.rate.textContent,'100%');
+    assert.equal(ids.npairs.textContent,'2');
+    const note=ids.catalog.children.at(-1).children[1].textContent;
+    assert.match(note,/Repeated Resistant row/);
+    const csv=ctx.parseTable(vm.runInContext('exportSummary(current,[])',ctx),',');
+    const row=csv.find(r=>r[0]==='Repeated');
+    assert.equal(row[2],note);
+    assert.doesNotMatch(row[2],/1 resistant and 1 susceptible/);
+  }
+  ctx.display(ctx.inspectSources([tracker,valid]),'Corrected');
+  assert.match(ids.consistency.textContent,/counts match/);
 });
