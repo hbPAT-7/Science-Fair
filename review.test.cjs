@@ -336,3 +336,24 @@ test('S05: show the workbook and tab together in the review, menu and group resu
   assert.ok(ids.conclusion.textContent.startsWith('Review 2026.XLSX [Results] · Group B'));
   assert.equal(ids.rate.textContent,'0%');
 });
+
+test('S05: CSV rows keep the workbook source separate from a file named like its tab',async()=>{
+  const {ids,ctx}=reviewPage();
+  const name='Trial, "A".xlsx';
+  ctx.readWorkbook=async()=>[{name:'same.csv',rows:[pair,['R','R']]}];
+  const workbook={name,size:10,arrayBuffer:async()=>new ArrayBuffer(10)};
+  const csv={name:'same.csv',size:50,text:async()=>pair.join(',')+'\nR,S'};
+  const download=()=>ctx.parseTable(vm.runInContext('exportSummary(current,[])',ctx),',');
+  for (const files of [[workbook,csv],[csv,workbook]]) {
+    await ids.file.onchange({target:{files}});
+    const exported=download();
+    const names=files.map(file=>file===workbook ? name+' [same.csv]' : csv.name);
+    assert.deepEqual(plain(exported.filter(row=>row[1]==='Result columns').map(row=>row[0])),names);
+    const scores=plain(exported.filter(row=>row[1]==='Agreement').map(row=>[row[0],row[2]]));
+    assert.deepEqual(scores,files.map((file,i)=>[names[i],file===workbook?'100%':'0%']));
+    assert.deepEqual(ids.group.children.map(option=>option.textContent),names);
+  }
+  await ids.file.onchange({target:{files:[csv]}});
+  assert.equal(ids.group.children[0].textContent,'same.csv');
+  assert.equal(download().some(row=>row[0].includes(name)),false);
+});
