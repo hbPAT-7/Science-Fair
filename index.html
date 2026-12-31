@@ -364,7 +364,8 @@ function caveat(result, lab) {
 function classify(name, rows) {
   const top = rows.slice(0, 30).map(row => Array.from(row, normalize));
   const has = (...names) => top.some(row => names.every(n => row.includes(n)));
-  const summaryAt = top.findIndex(row => row.includes('laboratory result') && row.includes('count'));
+  const isSummaryHeader = row => row.includes('laboratory result') && row.includes('count');
+  const summaryAt = top.findIndex(isSummaryHeader);
   const entry = {name, kind: 'Unrecognized', note: 'No matching record or summary headers. Review this source separately.'};
   const labOnly = inspectLabTable(rows);
   if (labOnly) return {name, ...labOnly};
@@ -398,6 +399,10 @@ function classify(name, rows) {
     const byOutcome = new Map();
     for (let i = summaryAt + 1; i < rows.length; i++) {
       const row = rows[i];
+      if (isSummaryHeader(row.map(normalize))) {
+        entry.note = 'Repeated summary header. Totals were skipped. Import each summary as a separate table.';
+        return entry;
+      }
       const key = label(row[outcome]);
       if (!key) continue;
       if (byOutcome.has(key)) {

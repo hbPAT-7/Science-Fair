@@ -129,6 +129,20 @@ test('S03: unrelated rows, zero counts and separate summaries do not trigger dup
   for (const summary of book.catalog) assert.deepEqual(plain(summary.totals),{R:0,S:3});
 });
 
+test('S03: a second summary header cannot hide a block with a new column order',()=>{
+  const header=['Laboratory Result','Count'];
+  const again=[' COUNT ','Note','laboratory   result'];
+  for (const rows of [
+    [header,['Resistant','2'],['Susceptible','3'],[],again,['8','','Resistant'],['2','','Susceptible']],
+    [header,['Resistant','2'],header,['Susceptible','3']],
+    [header,['Resistant','2'],['Susceptible','3'],...Array(40).fill([]),again,['4','','Susceptible']]
+  ]) {
+    const summary=scan(rows).catalog[0];
+    assert.equal(summary.totals,undefined);
+    assert.match(summary.note,/repeated summary header/i);
+  }
+});
+
 test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
   const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
     ['Escherichia coli','Ciprofloxacin','R','private'],
