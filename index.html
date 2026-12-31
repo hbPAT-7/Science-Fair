@@ -364,6 +364,7 @@ function caveat(result, lab) {
 function classify(name, rows) {
   const top = rows.slice(0, 30).map(row => Array.from(row, normalize));
   const has = (...names) => top.some(row => names.every(n => row.includes(n)));
+  const summaryAt = top.findIndex(row => row.includes('laboratory result') && row.includes('count'));
   const entry = {name, kind: 'Unrecognized', note: 'No matching record or summary headers. Review this source separately.'};
   const labOnly = inspectLabTable(rows);
   if (labOnly) return {name, ...labOnly};
@@ -379,15 +380,32 @@ function classify(name, rows) {
       entry.kind = 'Check table';
       entry.note = error.message;
     }
-  } else if (has('laboratory result', 'count') || has('laboratory result','share of recorded results')) {
+  } else if (summaryAt >= 0 || has('laboratory result','share of recorded results')) {
     entry.kind = 'Summary only';
+    // Shares can look like whole numbers. Use only a uniquely named Count column.
+    if (summaryAt < 0) {
+      entry.note = 'No Count column. Shares cannot be compared with tracker counts.';
+      return entry;
+    }
+    const headers = top[summaryAt];
+    const outcome = headers.indexOf('laboratory result'), count = headers.indexOf('count');
+    if (outcome !== headers.lastIndexOf('laboratory result') || count !== headers.lastIndexOf('count')) {
+      entry.note = 'Use one Laboratory Result column and one Count column to check totals.';
+      return entry;
+    }
+    const body = rows.slice(summaryAt + 1);
     const findCount = key => {
-      const item = rows.find(r => normalize(r[0]) === key);
-      return item && /^\d+$/.test(normalize(item[1])) ? Number(item[1]) : null;
+      const item = body.find(row => normalize(row[outcome]) === key);
+      const value = normalize(item?.[count]);
+      return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
     };
     const R = findCount('resistant'), S = findCount('susceptible');
-    if (R !== null && S !== null) entry.totals = {R, S};
-    entry.note = (entry.totals ? R + ' resistant and ' + S + ' susceptible. ' : '') +
+    if (R === null || S === null) {
+      entry.note = 'To check totals, enter whole counts for both Resistant and Susceptible.';
+      return entry;
+    }
+    entry.totals = {R, S};
+    entry.note = R + ' resistant and ' + S + ' susceptible. ' +
       'Counts only. Do not add these rows to the tracker or count the same records twice.';
   } else if (top.some(r => r.includes('isolate count') && r.some(v => /\bmic\b/.test(v)))) {
     entry.kind = 'Grouped measurements';

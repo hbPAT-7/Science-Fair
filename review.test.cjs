@@ -82,6 +82,22 @@ test('summary, grouped measurements and background notes never inflate the track
   assert.equal(x.catalog[4].kind,'Unrecognized');
   assert.equal(x.catalog[5].kind,'Incomplete records');
 });
+test('summary counts follow headings across all column orders and ignore shares',()=>{
+  const columns=[' Laboratory  Result ','SHARE OF RECORDED RESULTS',' Count '];
+  for (const order of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]) {
+    const rows=[columns,['Resistant','50','1'],['Susceptible','50','1']]
+      .map(row=>order.map(i=>row[i]));
+    const summary=scan([['Resistant','999'],...rows]).catalog[0];
+    assert.deepEqual(plain(summary.totals),{R:1,S:1});
+  }
+  const onlyShares=scan([columns.slice(0,2),['Resistant','1'],['Susceptible','0']]).catalog[0];
+  assert.equal(onlyShares.kind,'Summary only');
+  assert.equal(onlyShares.totals,undefined);
+  assert.match(onlyShares.note,/count column/i);
+  const ambiguous=scan([['Laboratory Result','Count','Count'],['Resistant','1','2'],
+    ['Susceptible','1','2']]).catalog[0];
+  assert.equal(ambiguous.totals,undefined);
+});
 test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
   const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
     ['Escherichia coli','Ciprofloxacin','R','private'],
@@ -146,6 +162,18 @@ test('UI state, downloads and imported labels in a minimal DOM',()=>{
   assert.equal(ids.nlab.textContent,'2');
   const summary = vm.runInContext('exportSummary(current,[])',ctx);
   assert.match(summary,/"Pairs","0"/);
+  const tracker={name:'Tracker',rows:[pair,['R','R'],['S','S']]};
+  const check=rows=>{
+    ctx.display(ctx.inspectSources([tracker,{name:'Totals',rows}]),'Review');
+    return ids.consistency.textContent;
+  };
+  assert.match(check([['Laboratory Result','Share of recorded results','Count'],
+    ['Resistant','50','1'],['Susceptible','50','1']]),/counts match/);
+  assert.match(check([['Count','Laboratory Result'],['5','Resistant'],['8','Susceptible']]),
+    /counts differ/);
+  assert.equal(check([['Laboratory Result','Share of recorded results'],
+    ['Resistant','1'],['Susceptible','1']]),'');
+  assert.equal(ids.npairs.textContent,'2');
   assert.match(ctx.csvCell('=x'),/^"'=/);
   ids.clear.onclick();
   assert.equal(ids.report.hidden,true);
