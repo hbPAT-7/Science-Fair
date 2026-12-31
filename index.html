@@ -860,7 +860,12 @@ function csvCell(value) {
 }
 function exportSummary(book, articles) {
   const lines = [['Source','Measure','Result','Reference'],[book.title,'Report',book.demo ? 'Fictional example' : 'Aggregate review']];
-  for (const row of book.catalog) lines.push([row.name,row.kind,row.note]);
+  for (const row of book.catalog) {
+    lines.push([row.name,row.kind,row.note]);
+    for (const citation of row.references || []) {
+      lines.push([row.name,'Study citation','',citation]);
+    }
+  }
   for (const {title,result:s} of book.reports) {
     const add = (key,val) => lines.push([title,key,val]);
     add('Research question',conclusion(s)); add('ID checks',s.hasIDs ? 'Applied' : 'Unavailable');

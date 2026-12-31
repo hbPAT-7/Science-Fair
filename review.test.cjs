@@ -357,3 +357,23 @@ test('S05: CSV rows keep the workbook source separate from a file named like its
   assert.equal(ids.group.children[0].textContent,'same.csv');
   assert.equal(download().some(row=>row[0].includes(name)),false);
 });
+
+test('S06: export each listed study under its source and keep the background count',()=>{
+  const {ctx}=reviewPage();
+  const book=ctx.inspectSources([
+    {name:'Notes',rows:[['Published Study','Notes'],['Smith (2020)','Private remark'],
+      ['Undated draft'],['Lee, "Example" (2021)','Personal note']]},
+    {name:'Other',rows:[['Published Study'],['Author (1999)']]},
+    {name:'Empty',rows:[['Published Study']]}
+  ]);
+  const raw=ctx.exportSummary(book,[]);
+  const rows=ctx.parseTable(raw,',');
+  assert.deepEqual(plain(rows[0]),['Source','Measure','Result','Reference']);
+  assert.deepEqual(plain(rows.filter(r=>r[1]==='Study citation')),[
+    ['Notes','Study citation','','Smith (2020)'],
+    ['Notes','Study citation','','Lee, "Example" (2021)'],
+    ['Other','Study citation','','Author (1999)']
+  ]);
+  assert.match(rows.find(r=>r[0]==='Notes' && r[1]==='Background')[2],/^2 study references\./);
+  assert.doesNotMatch(raw,/Private remark|Personal note|Undated draft/);
+});
