@@ -449,7 +449,7 @@ function classify(name, rows) {
     const studies = where < 0 ? [] : rows.slice(where + 1).filter(r => /\b(?:19|20)\d{2}\b/.test(String(r[0] || '')));
     entry.note = (studies.length ? studies.length + (studies.length === 1 ? ' study reference. ' : ' study references. ') : '') +
       'Use for context and citations. These notes do not supply individual matched results.';
-    entry.references = studies.map(r => String(r[0]).slice(0,100));
+    entry.references = studies.map(r => String(r[0]));
   } else if (has('laboratory result') || has('genomic prediction') || has('biosample id') || has('isolate id')) {
     entry.kind = 'Incomplete records';
     entry.note = 'Missing headers needed for agreement. Check for Genomic Prediction and Laboratory Result in the same row.';

@@ -377,3 +377,14 @@ test('S06: export each listed study under its source and keep the background cou
   assert.match(rows.find(r=>r[0]==='Notes' && r[1]==='Background')[2],/^2 study references\./);
   assert.doesNotMatch(raw,/Private remark|Personal note|Undated draft/);
 });
+
+test('S06: preserve the full citation and escape formula-like text in the CSV',()=>{
+  const {ctx}=reviewPage();
+  const long='García, A. (2021). '+ 'An extended title '.repeat(6)+'\n"Part two" — pp. 12–17.';
+  const formula='=Example (2022)';
+  const book=ctx.inspectSources([{name:'Background',rows:[['Published Study'],[long],[formula]]}]);
+  const rows=ctx.parseTable(ctx.exportSummary(book,[]),',');
+  const citations=plain(rows.filter(r=>r[1]==='Study citation').map(r=>r[3]));
+  assert.deepEqual(citations,[long,"'"+formula]);
+  assert.deepEqual(plain(book.catalog[0].references),[long,formula]);
+});
