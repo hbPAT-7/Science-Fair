@@ -838,8 +838,13 @@ el('file').onchange = async event => {
     if (files.filter(f => /\.xlsx$/i.test(f.name)).length > 1) throw Error('Select one workbook at a time. You can include CSV or TSV tables alongside it.');
     const tables = [];
     for (const file of files) {
-      if (/\.xlsx$/i.test(file.name)) tables.push(...await readWorkbook(await file.arrayBuffer()));
-      else {
+      if (/\.xlsx$/i.test(file.name)) {
+        const sheets = await readWorkbook(await file.arrayBuffer());
+        // Form one source label before checking for name collisions or grouping results.
+        for (const sheet of sheets) {
+          tables.push({name: file.name + ' [' + sheet.name + ']', rows: sheet.rows});
+        }
+      } else {
         const input = await file.text();
         const separator = /\.csv$/i.test(file.name) ? ',' : (input.includes('\t') ? '\t' : ',');
         tables.push({name:file.name, rows:parseTable(input,separator)});

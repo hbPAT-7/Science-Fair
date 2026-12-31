@@ -320,3 +320,19 @@ test('S04: file selection, group switching and CSV rows keep the same source and
   assert.equal(ids.groupBox.hidden,true);
   assert.equal(ids.rate.textContent,'0%');
 });
+
+test('S05: show the workbook and tab together in the review, menu and group result',async()=>{
+  const {ids,ctx}=reviewPage();
+  const rows=[[...pair,'Selected Antibiotic'],['R','R','Group A'],['R','S','Group B']];
+  ctx.readWorkbook=async()=>[{name:'Results',rows},{name:'Notes',rows:[['Published Study']]}];
+  const workbook={name:'Review 2026.XLSX',size:10,arrayBuffer:async()=>new ArrayBuffer(10)};
+  await ids.file.onchange({target:{files:[workbook]}});
+  const labels=ids.catalog.children.map(item=>item.children[0].children[0].textContent);
+  assert.deepEqual(labels,['Review 2026.XLSX [Results]','Review 2026.XLSX [Notes]']);
+  assert.deepEqual(ids.group.children.map(o=>o.textContent),
+    ['Review 2026.XLSX [Results] · Group A','Review 2026.XLSX [Results] · Group B']);
+  ids.group.value='1';
+  ids.group.onchange();
+  assert.ok(ids.conclusion.textContent.startsWith('Review 2026.XLSX [Results] · Group B'));
+  assert.equal(ids.rate.textContent,'0%');
+});
