@@ -457,24 +457,40 @@ function classify(name, rows) {
   return entry;
 }
 
-// File pickers expose basenames, so two different files can arrive with
-// the same name. Reserve real names before assigning numbers in import order.
+const reportTitle = (name, group) => group ? name + ' · ' + group : name;
+
+function sourceKeys(source, name) {
+  const keys = [normalize(name)];
+  if (source.data?.hasGroup) {
+    for (const group of source.data.groups.values()) keys.push(normalize(reportTitle(name, group)));
+  }
+  return keys;
+}
+
+// Reserve both table names and group titles before numbering collisions.
+// A real table can already be called “Results (1)” or “Results · Group A”.
 function distinguishSources(sources) {
-  const reserved = new Set(), next = new Map();
+  const owners = new Map(), next = new Map();
   for (const source of sources) {
-    const key = normalize(source.name);
-    if (reserved.has(key)) next.set(key, 1);
-    reserved.add(key);
+    const base = normalize(source.name);
+    for (const key of sourceKeys(source, source.name)) {
+      if (owners.has(key)) {
+        next.set(owners.get(key), 1);
+        next.set(base, 1);
+      }
+      owners.set(key, base);
+    }
   }
   for (const source of sources) {
-    const key = normalize(source.name);
-    if (!next.has(key)) continue;
-    let number = next.get(key), candidate;
+    const base = normalize(source.name);
+    if (!next.has(base)) continue;
+    let number = next.get(base), candidate, keys;
     do {
-      candidate = source.name.trim() + ' (' + number++ + ')';
-    } while (reserved.has(normalize(candidate)));
-    next.set(key, number);
-    reserved.add(normalize(candidate));
+      candidate = String(source.name ?? '').trim() + ' (' + number++ + ')';
+      keys = sourceKeys(source, candidate);
+    } while (keys.some(key => owners.has(key)));
+    next.set(base, number);
+    for (const key of keys) owners.set(key, base);
     source.name = candidate;
   }
 }
@@ -489,7 +505,7 @@ function inspectSources(tables) {
     const data = source.data;
     const groups = data.hasGroup ? [...data.groups] : [['','']];
     for (const [key, group] of groups) {
-      reports.push({title: source.name + (group ? ' · ' + group : ''), result: summarize(data, key)});
+      reports.push({title: reportTitle(source.name, group), result: summarize(data, key)});
     }
   }
   return {catalog, reports};

@@ -170,6 +170,22 @@ test('S04: numbering respects existing names and covers every group in a source'
   ]);
 });
 
+test('S04: a group title cannot collide with a real or numbered source name',()=>{
+  const grouped=[[...pair,'Selected Antibiotic'],['R','R','Batch A']];
+  const other=[pair,['R','S']];
+  const book=d.inspectSources([
+    {name:'Results',rows:grouped},
+    {name:'Results · Batch A',rows:other},
+    {name:'Results (1) · Batch A',rows:other}
+  ]);
+  const titles=plain(book.reports.map(r=>r.title));
+  assert.equal(new Set(titles).size,3);
+  assert.equal(titles[0],book.catalog[0].name+' · Batch A');
+  assert.equal(titles[1],book.catalog[1].name);
+  assert.equal(titles[2],'Results (1) · Batch A');
+  assert.deepEqual(plain(book.reports.map(r=>r.result.primary.fraction)),[1,0,0]);
+});
+
 test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
   const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
     ['Escherichia coli','Ciprofloxacin','R','private'],
