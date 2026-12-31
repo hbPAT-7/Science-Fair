@@ -143,6 +143,33 @@ test('S03: a second summary header cannot hide a block with a new column order',
   }
 });
 
+test('S04: same-named tables keep distinct labels and scores in import order',()=>{
+  const good={name:'same.csv',rows:[pair,['R','R']]};
+  const bad={name:'same.csv',rows:[pair,['S','R']]};
+  const book=d.inspectSources([good,bad]);
+  const names=plain(book.catalog.map(t=>t.name));
+  assert.deepEqual(names,['same.csv (1)','same.csv (2)']);
+  assert.deepEqual(plain(book.reports.map(r=>r.title)),names);
+  assert.deepEqual(plain(book.reports.map(r=>r.result.primary.fraction)),[1,0]);
+  assert.equal(good.name,'same.csv');
+  assert.equal(bad.name,'same.csv');
+  assert.equal(d.inspectSources([bad]).reports[0].title,'same.csv');
+});
+
+test('S04: numbering respects existing names and covers every group in a source',()=>{
+  const rows=[[...pair,'Selected Antibiotic'],['R','R','Group A'],['R','S','Group B']];
+  const book=d.inspectSources([
+    {name:'Results  A',rows}, {name:'results a',rows},
+    {name:'Results A (1)',rows:[['Note']]}, {name:'other.csv',rows:[pair,['S','S']]}
+  ]);
+  assert.deepEqual(plain(book.catalog.map(t=>t.name)),
+    ['Results  A (2)','results a (3)','Results A (1)','other.csv']);
+  assert.deepEqual(plain(book.reports.map(r=>r.title)),[
+    'Results  A (2) · Group A','Results  A (2) · Group B',
+    'results a (3) · Group A','results a (3) · Group B','other.csv'
+  ]);
+});
+
 test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
   const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
     ['Escherichia coli','Ciprofloxacin','R','private'],

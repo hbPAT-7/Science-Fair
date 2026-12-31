@@ -457,8 +457,31 @@ function classify(name, rows) {
   return entry;
 }
 
+// File pickers expose basenames, so two different files can arrive with
+// the same name. Reserve real names before assigning numbers in import order.
+function distinguishSources(sources) {
+  const reserved = new Set(), next = new Map();
+  for (const source of sources) {
+    const key = normalize(source.name);
+    if (reserved.has(key)) next.set(key, 1);
+    reserved.add(key);
+  }
+  for (const source of sources) {
+    const key = normalize(source.name);
+    if (!next.has(key)) continue;
+    let number = next.get(key), candidate;
+    do {
+      candidate = source.name.trim() + ' (' + number++ + ')';
+    } while (reserved.has(normalize(candidate)));
+    next.set(key, number);
+    reserved.add(normalize(candidate));
+    source.name = candidate;
+  }
+}
+
 function inspectSources(tables) {
   const sources = tables.map(t => classify(t.name, t.rows));
+  distinguishSources(sources);
   const catalog = sources.map(({data, ...info}) => info);
   const reports = [];
   for (const source of sources) {
