@@ -293,3 +293,30 @@ test('S03: ambiguous counts stay out of tracker comparisons and the exported sum
   ctx.display(ctx.inspectSources([tracker,valid]),'Corrected');
   assert.match(ids.consistency.textContent,/counts match/);
 });
+
+test('S04: file selection, group switching and CSV rows keep the same source and score',async()=>{
+  const {ids,ctx}=reviewPage();
+  const file = row => {
+    const text = 'Genomic Prediction,Laboratory Result\n' + row;
+    return {name:'same.csv',size:text.length,text:async()=>text};
+  };
+  const choose = files => ids.file.onchange({target:{files}});
+  await choose([file('R,R'),file('R,S')]);
+  const names=['same.csv (1)','same.csv (2)'];
+  assert.deepEqual(ids.catalog.children.map(item=>item.children[0].children[0].textContent),names);
+  assert.deepEqual(ids.group.children.map(option=>option.textContent),names);
+  for (const i of [0,1,0]) {
+    ids.group.value=String(i);
+    ids.group.onchange();
+    assert.ok(ids.conclusion.textContent.startsWith(names[i]+' — '));
+    assert.equal(ids.rate.textContent,i===0?'100%':'0%');
+  }
+  const csv=ctx.parseTable(vm.runInContext('exportSummary(current,[])',ctx),',');
+  const entries=key=>plain(csv.filter(row=>row[1]===key).map(row=>[row[0],row[2]]));
+  assert.deepEqual(entries('Agreement'),[[names[0],'100%'],[names[1],'0%']]);
+  assert.deepEqual(entries('Result columns').map(([name])=>name),names);
+  await choose([file('S,R')]);
+  assert.equal(ids.group.children[0].textContent,'same.csv');
+  assert.equal(ids.groupBox.hidden,true);
+  assert.equal(ids.rate.textContent,'0%');
+});
