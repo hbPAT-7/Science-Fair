@@ -9,8 +9,10 @@ The research question asks whether two methods differ in their agreement with in
 1. In Google Sheets, choose **File → Download → Microsoft Excel (.xlsx)** to include every tab.
 2. Open the program. Select the workbook under **Open a workbook or public table**. You can select CSV or TSV tables in the same import.
 3. Review the source list. If more than one group appears, choose one at a time. Expand **Record checks** to see what was excluded.
-4. Choose **Save summary CSV** to export all groups, or **Print report** for the selected group. The CSV includes filenames, tab names, counts, references and study notes. Check the names before sharing it.
+4. Choose **Save summary CSV** to export all groups, or **Print report** for the selected group.
 5. After a change, choose **Import new data** and select a fresh export. There is no live connection or writeback to Google Sheets.
+
+In the CSV, the **Source** column shows the workbook and tab together, for example `Review.xlsx [Notes]`. Separate CSV and TSV files keep their filenames. Each study listed in the review has a **Study citation** row with the full text in **Reference**. Check the source names and citations before sharing the CSV.
 
 For a quick check, copy the two columns starting at **J5** and **K5** through the last record, including the headings. Paste both together. This skips duplicate, group and workbook checks. A spreadsheet's own percentage can be misleading when some predictions are blank.
 
