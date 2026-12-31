@@ -98,6 +98,37 @@ test('summary counts follow headings across all column orders and ignore shares'
     ['Susceptible','1','2']]).catalog[0];
   assert.equal(ambiguous.totals,undefined);
 });
+test('S03: repeated outcomes invalidate the entire summary, even if counts agree',()=>{
+  const header=['Laboratory Result','Count'];
+  const first=[['Resistant','2'],['Susceptible','3']];
+  for (const extra of [
+    [['Resistant','8'],['Susceptible','2']],
+    [['  SUSCEPTIBLE  ','3']],
+    [['resistant','']],
+    [['S','4']],
+    [['R','2']]
+  ]) {
+    const book=scan([header,...first,[],...extra]);
+    assert.equal(book.reports.length,0);
+    const summary=book.catalog[0];
+    assert.equal(summary.kind,'Summary only');
+    assert.equal(summary.totals,undefined);
+    assert.match(summary.note,/repeated|duplicate/i);
+    assert.doesNotMatch(summary.note,/2 resistant and 3 susceptible/i);
+  }
+  const reordered=scan([['Count','Notes','Laboratory Result'],['0','','Susceptible'],
+    ['2','','Resistant'],['9','',' resistant ']]).catalog[0];
+  assert.equal(reordered.totals,undefined);
+  assert.match(reordered.note,/resistant/i);
+});
+
+test('S03: unrelated rows, zero counts and separate summaries do not trigger duplicates',()=>{
+  const rows=[['Laboratory Result','Count'],['Resistant','0'],[],['Other','1'],
+    ['Other','1'],['Susceptible','3'],['Total','5']];
+  const book=d.inspectSources([{name:'One',rows},{name:'Two',rows}]);
+  for (const summary of book.catalog) assert.deepEqual(plain(summary.totals),{R:0,S:3});
+});
+
 test('NCBI-style report counts tests in scope without matching IDs or inferring results',()=>{
   const rows = [['Scientific name','Antibiotic','Resistance phenotype','Example ID'],
     ['Escherichia coli','Ciprofloxacin','R','private'],

@@ -393,13 +393,28 @@ function classify(name, rows) {
       entry.note = 'Use one Laboratory Result column and one Count column to check totals.';
       return entry;
     }
-    const body = rows.slice(summaryAt + 1);
-    const findCount = key => {
-      const item = body.find(row => normalize(row[outcome]) === key);
-      const value = normalize(item?.[count]);
+    // Check the whole table before trusting either count. A second row can
+    // belong to another group, even when it repeats the same number.
+    const byOutcome = new Map();
+    for (let i = summaryAt + 1; i < rows.length; i++) {
+      const row = rows[i];
+      const key = label(row[outcome]);
+      if (!key) continue;
+      if (byOutcome.has(key)) {
+        const name = key === 'R' ? 'Resistant' : 'Susceptible';
+        entry.note = 'Repeated ' + name + ' row. Totals were skipped. Use one row per outcome or split the summaries into separate tables.';
+        return entry;
+      }
+      byOutcome.set(key, row);
+    }
+    const readCount = name => {
+      const row = byOutcome.get(label(name));
+      // Short labels flag repeats, but summary counts still require the full names.
+      if (normalize(row?.[outcome]) !== name) return null;
+      const value = normalize(row[count]);
       return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
     };
-    const R = findCount('resistant'), S = findCount('susceptible');
+    const R = readCount('resistant'), S = readCount('susceptible');
     if (R === null || S === null) {
       entry.note = 'To check totals, enter whole counts for both Resistant and Susceptible.';
       return entry;
